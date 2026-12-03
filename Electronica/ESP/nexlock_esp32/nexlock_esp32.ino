@@ -84,7 +84,7 @@ const int PIN_BUZZER    = 32;  // BUZZ
 Servo cerrojoServo;
 const int PIN_SERVO = 4;
 const int ANGULO_BLOQUEADO    = 0;   // Grados con cremallera trabada / extendida
-const int ANGULO_DESBLOQUEADO = 90;  // Grados con cremallera abierta / retraída
+const int ANGULO_DESBLOQUEADO = 120;  // Grados con cremallera abierta / retraída
 
 // Enlace UART con ESP32-CAM
 #define CAM_RX 19  // IO19 (RX2) <- Conecta a GPIO1 (TX) del ESP32-CAM
