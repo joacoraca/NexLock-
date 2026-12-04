@@ -23,15 +23,18 @@ struct WiFiRed {
   const char* password;
 };
 
-const WiFiRed REDES_WIFI[4] = {
-  { "Wifi ETRR",       "ETRRAR",    "" },             // Opción 1 (abierta)
-  { "Casa (Papa)",     "Racamatos", "Ateyalfa2026" }, // Opción 2
-  { "Casa (Mama)",     "Ozzy",      "19312305" },     // Opción 3
-  { "Mobile Hotspot",  "Joaco",     "Joaco2008" }     // Opción 4
+const int NUM_REDES_WIFI = 5;
+
+const WiFiRed REDES_WIFI[NUM_REDES_WIFI] = {
+  { "Wifi ETRR",       "ETRRAR",      "" },             // Opción 1 (abierta)
+  { "Casa (Papa)",     "Racamatos",   "Ateyalfa2026" }, // Opción 2
+  { "Casa (Mama)",     "Ozzy",        "19312305" },     // Opción 3
+  { "Mobile Hotspot",  "Joaco",       "Joaco2008" },    // Opción 4
+  { "Red Extra 5",     "TU_SSID_5",   "TU_CLAVE_5" }    // Opción 5 (completar)
 };
 
 Preferences prefs;
-int redSeleccionada = 1; // 1 = Casa (Papá) por defecto (índice 0 a 3)
+int redSeleccionada = 1; // 1 = Casa (Papá) por defecto (índice 0 a NUM_REDES_WIFI-1)
 bool enMenuWiFi = false;
 
 // Si tenés "secrets.h", se cargan tus credenciales automáticamente.
@@ -191,7 +194,7 @@ void setup() {
   // Cargar red WiFi guardada en memoria no volátil (NVS)
   prefs.begin("nexlock", false);
   redSeleccionada = prefs.getInt("wifi_idx", 1); // 1 = Casa (Papá) por defecto
-  if (redSeleccionada < 0 || redSeleccionada > 3) redSeleccionada = 1;
+  if (redSeleccionada < 0 || redSeleccionada >= NUM_REDES_WIFI) redSeleccionada = 1;
 
   // Conectar a Internet con la red seleccionada
   conectarWiFiRed(redSeleccionada, true);
@@ -300,7 +303,7 @@ void loop() {
 
   // --- SUBMENÚ DE SELECCIÓN DE REDES WIFI (Activado con tecla 'D') ---
   if (enMenuWiFi) {
-    if (key >= '1' && key <= '4') {
+    if (key >= '1' && key <= ('0' + NUM_REDES_WIFI)) {
       int idx = key - '1';
       redSeleccionada = idx;
       prefs.putInt("wifi_idx", redSeleccionada);
@@ -616,7 +619,7 @@ void tonoFoto() {
 // ============================================================================
 
 void conectarWiFiRed(int indiceRed, bool permitirCancelarConD) {
-  if (indiceRed < 0 || indiceRed > 3) indiceRed = 1;
+  if (indiceRed < 0 || indiceRed >= NUM_REDES_WIFI) indiceRed = 1;
   const WiFiRed& red = REDES_WIFI[indiceRed];
 
   Serial.printf("\n[WiFi] Conectando a %s (SSID: %s)...\n", red.nombreOled, red.ssid);
@@ -1041,8 +1044,8 @@ void oledMostrarMenuWiFi() {
   oledHeader("Elegir Red WiFi");
 
   display.setTextSize(1);
-  const int yPositions[4] = {15, 25, 35, 45};
-  for (int i = 0; i < 4; i++) {
+  const int yPositions[NUM_REDES_WIFI] = {13, 22, 31, 40, 49};
+  for (int i = 0; i < NUM_REDES_WIFI; i++) {
     display.setCursor(0, yPositions[i]);
     if (i == redSeleccionada) {
       display.print(">");
@@ -1052,7 +1055,7 @@ void oledMostrarMenuWiFi() {
     display.print(String(i + 1) + ":" + REDES_WIFI[i].nombreOled);
   }
 
-  display.setCursor(14, 56);
+  display.setCursor(14, 57);
   display.print("[*] Cancelar");
   display.display();
 }

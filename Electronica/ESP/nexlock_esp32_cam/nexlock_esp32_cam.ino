@@ -20,11 +20,14 @@ struct WiFiRed {
   const char* password;
 };
 
-const WiFiRed REDES_WIFI[4] = {
-  { "Wifi ETRR",       "ETRRAR",    "" },             // Opción 1 (abierta)
-  { "Casa (Papa)",     "Racamatos", "Ateyalfa2026" }, // Opción 2
-  { "Casa (Mama)",     "Ozzy",      "19312305" },     // Opción 3
-  { "Mobile Hotspot",  "Joaco",     "Joaco2008" }     // Opción 4
+const int NUM_REDES_WIFI = 5;
+
+const WiFiRed REDES_WIFI[NUM_REDES_WIFI] = {
+  { "Wifi ETRR",       "ETRRAR",      "" },             // Opción 1 (abierta)
+  { "Casa (Papa)",     "Racamatos",   "Ateyalfa2026" }, // Opción 2
+  { "Casa (Mama)",     "Ozzy",        "19312305" },     // Opción 3
+  { "Mobile Hotspot",  "Joaco",       "Joaco2008" },    // Opción 4
+  { "Red Extra 5",     "TU_SSID_5",   "TU_CLAVE_5" }    // Opción 5 (completar)
 };
 
 Preferences prefs;
@@ -127,7 +130,7 @@ void setup() {
   // Cargar red WiFi guardada en NVS
   prefs.begin("nexlock_cam", false);
   redSeleccionada = prefs.getInt("wifi_idx", 1);
-  if (redSeleccionada < 0 || redSeleccionada > 3) redSeleccionada = 1;
+  if (redSeleccionada < 0 || redSeleccionada >= NUM_REDES_WIFI) redSeleccionada = 1;
 
   Serial.println("[CAM] Conectando a red WiFi...");
   conectarWiFiRed(redSeleccionada);
@@ -187,10 +190,10 @@ void procesarComandoUART(const String& cmd) {
     return;
   }
 
-  // 2. Sincronización de red WiFi: NL,WIFI,<1..4>
+  // 2. Sincronización de red WiFi: NL,WIFI,<1..5>
   if (cmd.startsWith("NL,WIFI,")) {
-    int idx = cmd.substring(8).toInt() - 1; // Recibe 1..4 -> pasa a 0..3
-    if (idx >= 0 && idx < 4) {
+    int idx = cmd.substring(8).toInt() - 1; // Recibe 1..5 -> pasa a 0..4
+    if (idx >= 0 && idx < NUM_REDES_WIFI) {
       if (idx != redSeleccionada || WiFi.status() != WL_CONNECTED) {
         redSeleccionada = idx;
         prefs.putInt("wifi_idx", redSeleccionada);
@@ -457,7 +460,7 @@ bool iniciarCamara() {
 // CONECTIVIDAD & FIREBASE
 // ============================================================================
 void conectarWiFiRed(int indiceRed) {
-  if (indiceRed < 0 || indiceRed > 3) indiceRed = 1;
+  if (indiceRed < 0 || indiceRed >= NUM_REDES_WIFI) indiceRed = 1;
   const WiFiRed& red = REDES_WIFI[indiceRed];
 
   Serial.printf("[CAM] Conectando a red: %s (%s)...\n", red.nombre, red.ssid);
